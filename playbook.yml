@@ -1,0 +1,42 @@
+---
+- name: Playbook de Reset de Senha no AD primario
+  hosts: ADPrimary
+  #debugger: always
+  gather_facts: yes
+  vars:
+    ansible_connection: winrm
+    ansible_winrm_port: 5986
+    ansible_winrm_user: "{{ userd }}"
+    ansible_winrm_password: "{{ passd }}"
+    ansible_winrm_transport: kerberos
+    ansible_winrm_server_cert_validation: ignore
+
+  tasks:
+
+  - name: Resetando a senha conforme solicitado
+    include_role:
+      name: domain_reset
+
+
+- name: Mandando email com a senha
+  hosts: localhost
+  tasks:
+
+    - name: Enviando email com a senha
+      community.general.mail:
+        host: mailrelay-prd.example.local
+        port: 587
+        from: "infraestrutura@example.com"
+        to: "{{email}}"
+        subject: Nova senha de domínio primário
+        body: |
+          'Bom Dia/Tarde/Noite !
+
+           Informamos que sua senha foi resetada com sucesso e agora é: {{ pwd }}
+
+           Lembrando que esta senha é usada para acessar servidores e aplicações que rodam no sufixo example.local. 
+
+           Favor, caso necessite de ajuda com o acesso a servidores, entre em contato com a equipe de Gestao de Acessos
+       
+           para informações sobre os grupos necessários a seu acesso.'
+  

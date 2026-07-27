@@ -1,0 +1,35 @@
+- name: Validando o email
+  assert:
+    that:
+      - "'@example.com' in email"
+    fail_msg: "Email invalido! O email deve conter @example.com"
+    success_msg: "Email válido ----- Seguindo com o reset"
+
+- name: Validando o email
+  assert:
+    that:
+      - old_pwd != pwd
+    fail_msg: "Senha invalida! A senha nova deve ser diferente da senha atual"
+    success_msg: "Senha validada --- Seguindo com o reset"
+
+- name: Validando a senha
+  assert:
+    that:
+      - pwd is match ('^.*(?=.{16,})(?=.*[!@#$%^&*()-_=+{};:,<.>])(?=.*[A-Z])(?=.*[a-z]).*$')
+    fail_msg: "Senha invalida! A senha deve conter 16 digitos, ao menos um caracter especial e deve incluir ao menos uma letra maiuscula e uma minuscula"
+    success_msg: "Senha válida ----- Seguindo com o reset"
+
+
+- name: Resetando a senha do usuario
+  community.windows.win_domain_user:
+    name: "{{ tower_user_name }}"
+    password: "{{ pwd }}"
+    user_cannot_change_password: no
+    password_expired: no
+    account_locked: no
+    update_password: always
+    state: present
+    domain_username: "{{ userd }}"
+    domain_password: "{{ passd }}"
+    domain_server: adserver3.example.local
+  
